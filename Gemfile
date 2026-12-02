@@ -6,8 +6,8 @@ gem "activesupport", ">= 8", require: false
 gem "concurrent-ruby", ">= 1.2", require: false
 gem "json", ">= 2", require: false
 
-# Duel requires Ruby 3.4 or later
-gem "duel", ">= 0.3.0" if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.4")
+# Duel requires Ruby 3.3 or later
+gem "duel", ">= 0.3.2" if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.3")
 gem "minitest", ">= 5.20"
 gem "mutant-minitest", ">= 0.12"
 gem "rake", ">= 13.1"
