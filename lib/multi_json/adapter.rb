@@ -159,12 +159,17 @@ module MultiJSON
 
       # Merges generate options from adapter, global, and call-site
       #
+      # The cache is keyed on the adapter class as well as the options,
+      # because the merged result includes the adapter's own defaults. A
+      # per-call ``adapter:`` that differs from the process adapter must
+      # not pick up options merged for another adapter.
+      #
       # @api private
       # @param options [Hash] call-site options
       # @return [Hash] merged options hash
       def merged_dump_options(options)
         cache_key = strip_adapter_key(options)
-        OptionsCache.dump.fetch(cache_key) do
+        OptionsCache.dump.fetch([self, cache_key]) do
           generate_options(cache_key).merge(MultiJSON.generate_options(cache_key)).merge!(cache_key)
         end
       end
@@ -183,7 +188,7 @@ module MultiJSON
       # @return [Hash] merged options hash
       def merged_load_options(options)
         cache_key = strip_adapter_key(options)
-        OptionsCache.load.fetch(cache_key) do
+        OptionsCache.load.fetch([self, cache_key]) do
           adapter = normalize_symbolize_option(parse_options(cache_key))
           global = normalize_symbolize_option(MultiJSON.parse_options(cache_key))
           call_site = normalize_symbolize_option(cache_key)

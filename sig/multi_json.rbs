@@ -192,7 +192,7 @@ module MultiJSON
     class Store
       def initialize: () -> void
       def reset: () -> void
-      def fetch: (options key, ?options? default) ?{ () -> options } -> options?
+      def fetch: ([Class, options] key, ?options? default) ?{ () -> options } -> options?
 
       @cache: untyped
       @mutex: Mutex

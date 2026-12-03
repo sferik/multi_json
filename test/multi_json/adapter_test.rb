@@ -223,3 +223,26 @@ class AdapterCachedOptionsTest < Minitest::Test
     refute_empty cache
   end
 end
+
+class AdapterCacheIsolationTest < Minitest::Test
+  cover "MultiJSON::Adapter*"
+
+  class SymbolizingAdapter < MultiJSON::Adapters::JsonGem
+    defaults :load, symbolize_names: true
+    defaults :dump, pretty: true
+  end
+
+  def setup
+    MultiJSON::OptionsCache.reset
+  end
+
+  def test_load_does_not_reuse_options_merged_for_another_adapter
+    assert_equal({a: 1}, SymbolizingAdapter.load('{"a":1}'))
+    assert_equal({"a" => 1}, MultiJSON::Adapters::JsonGem.load('{"a":1}'))
+  end
+
+  def test_dump_does_not_reuse_options_merged_for_another_adapter
+    assert_equal %({\n  "a": 1\n}), SymbolizingAdapter.dump({a: 1})
+    assert_equal '{"a":1}', MultiJSON::Adapters::JsonGem.dump({a: 1})
+  end
+end
