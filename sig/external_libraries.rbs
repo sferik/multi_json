@@ -12,3 +12,12 @@ module JrJackson
   end
 end
 
+
+# RBS's core signatures declare ObjectSpace::WeakKeyMap but not WeakMap
+module ObjectSpace
+  class WeakMap[K, V]
+    def initialize: () -> void
+    def []=: (K key, V value) -> V
+    def each: () { (K key, V value) -> void } -> self
+  end
+end

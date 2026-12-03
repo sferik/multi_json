@@ -157,19 +157,33 @@ module MultiJSON
         BLANK_PATTERN.match?(input.valid_encoding? ? input : input.scrub)
       end
 
-      # Merges generate options from adapter, global, and call-site
+      # This adapter's cache of merged parse options
       #
-      # The cache is keyed on the adapter class as well as the options,
-      # because the merged result includes the adapter's own defaults. A
-      # per-call ``adapter:`` that differs from the process adapter must
-      # not pick up options merged for another adapter.
+      # Each adapter class has its own, so a per-call ``adapter:`` never
+      # sees options merged for another adapter's defaults.
+      #
+      # @api private
+      # @return [OptionsCache::Store] the store
+      def load_options_cache
+        @load_options_cache ||= OptionsCache.new_store
+      end
+
+      # This adapter's cache of merged generate options
+      #
+      # @api private
+      # @return [OptionsCache::Store] the store
+      def dump_options_cache
+        @dump_options_cache ||= OptionsCache.new_store
+      end
+
+      # Merges generate options from adapter, global, and call-site
       #
       # @api private
       # @param options [Hash] call-site options
       # @return [Hash] merged options hash
       def merged_dump_options(options)
         cache_key = strip_adapter_key(options)
-        OptionsCache.dump.fetch([self, cache_key]) do
+        dump_options_cache.fetch(cache_key) do
           generate_options(cache_key).merge(MultiJSON.generate_options(cache_key)).merge!(cache_key)
         end
       end
@@ -188,7 +202,7 @@ module MultiJSON
       # @return [Hash] merged options hash
       def merged_load_options(options)
         cache_key = strip_adapter_key(options)
-        OptionsCache.load.fetch([self, cache_key]) do
+        load_options_cache.fetch(cache_key) do
           adapter = normalize_symbolize_option(parse_options(cache_key))
           global = normalize_symbolize_option(MultiJSON.parse_options(cache_key))
           call_site = normalize_symbolize_option(cache_key)

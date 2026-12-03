@@ -57,7 +57,7 @@ if TestHelpers.oj?
       MultiJSON.load('{"a":1}', symbolize_names: true)
       MultiJSON.load('{"a":1}', symbolize_names: true)
 
-      cached = MultiJSON::OptionsCache.load.send(:instance_variable_get, :@cache).values.first
+      cached = MultiJSON.adapter.send(:load_options_cache).instance_variable_get(:@cache).values.first
 
       refute_includes cached.keys, :symbol_keys,
         "expected cached load options to be unchanged by Oj#load translation"
@@ -69,7 +69,7 @@ if TestHelpers.oj?
 
       MultiJSON.dump({foo: "bar"}, pretty: true)
 
-      cached = MultiJSON::OptionsCache.dump.send(:instance_variable_get, :@cache).values.first
+      cached = MultiJSON.adapter.send(:dump_options_cache).instance_variable_get(:@cache).values.first
 
       assert_includes cached.keys, :pretty,
         "expected cached dump options to retain :pretty key"

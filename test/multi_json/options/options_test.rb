@@ -50,19 +50,19 @@ class OptionsTest < Minitest::Test
   end
 
   def test_load_options_setter_resets_cache
-    MultiJSON::OptionsCache.dump.fetch(:test_key) { "test_value" }
+    json_gem_dump_cache.fetch(:test_key) { "test_value" }
 
     @test_class.load_options = {foo: :bar}
 
-    assert_nil MultiJSON::OptionsCache.dump.fetch(:test_key, nil)
+    assert_nil json_gem_dump_cache.fetch(:test_key, nil)
   end
 
   def test_dump_options_setter_resets_cache
-    MultiJSON::OptionsCache.load.fetch(:test_key) { "test_value" }
+    json_gem_load_cache.fetch(:test_key) { "test_value" }
 
     @test_class.dump_options = {foo: :bar}
 
-    assert_nil MultiJSON::OptionsCache.load.fetch(:test_key, nil)
+    assert_nil json_gem_load_cache.fetch(:test_key, nil)
   end
 
   def test_load_options_with_callable_zero_arity

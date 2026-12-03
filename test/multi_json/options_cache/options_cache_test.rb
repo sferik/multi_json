@@ -8,15 +8,17 @@ class OptionsCacheTest < Minitest::Test
   def setup
     MultiJSON::OptionsCache.reset
     max = MultiJSON::OptionsCache.max_cache_size
+    @dump = MultiJSON::OptionsCache.new_store
+    @load = MultiJSON::OptionsCache.new_store
 
     (max + 1).times do |i|
-      MultiJSON::OptionsCache.dump.fetch(key: i) { {foo: i} }
-      MultiJSON::OptionsCache.load.fetch(key: i) { {foo: i} }
+      @dump.fetch(key: i) { {foo: i} }
+      @load.fetch(key: i) { {foo: i} }
     end
   end
 
   def test_doesnt_leak_memory
-    [MultiJSON::OptionsCache.dump, MultiJSON::OptionsCache.load].each do |cache|
+    [@dump, @load].each do |cache|
       size = cache.instance_variable_get(:@cache).size
 
       assert_operator size, :<=, MultiJSON::OptionsCache.max_cache_size
@@ -24,9 +26,9 @@ class OptionsCacheTest < Minitest::Test
   end
 
   def test_does_not_store_default_value
-    MultiJSON::OptionsCache.dump.fetch(:foo, :bar)
+    @dump.fetch(:foo, :bar)
 
-    assert_equal :baz, MultiJSON::OptionsCache.dump.fetch(:foo, :baz)
+    assert_equal :baz, @dump.fetch(:foo, :baz)
   end
 
   def test_executes_block_only_once_per_key_in_concurrent_access
@@ -36,7 +38,7 @@ class OptionsCacheTest < Minitest::Test
     # fetch is observably wrong: every thread would see an empty cache,
     # run the block, and increment counter past 1.
     cache_block = lambda do
-      MultiJSON::OptionsCache.dump.fetch(:foo) { sleep(0.01) && counter += 1 }
+      @dump.fetch(:foo) { sleep(0.01) && counter += 1 }
     end
     threads = Array.new(5) { Thread.new(&cache_block) }
     threads.each(&:join)
@@ -45,7 +47,7 @@ class OptionsCacheTest < Minitest::Test
   end
 
   def test_store_reset_clears_cache
-    store = MultiJSON::OptionsCache.dump
+    store = @dump
     store.fetch(:test_key) { "test_value" }
 
     assert_equal "test_value", store.fetch(:test_key, nil)

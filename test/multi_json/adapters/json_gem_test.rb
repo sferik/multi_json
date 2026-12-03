@@ -77,7 +77,7 @@ class JsonGemAdapterTest < Minitest::Test
     MultiJSON.parse('{"a":1}', symbolize_names: true)
     MultiJSON.parse('{"a":1}', symbolize_names: true)
 
-    cached = MultiJSON::OptionsCache.load.send(:instance_variable_get, :@cache).values.first
+    cached = MultiJSON.adapter.send(:load_options_cache).instance_variable_get(:@cache).values.first
 
     assert_includes cached.keys, :symbolize_names,
       "expected cached load options to retain :symbolize_names key"

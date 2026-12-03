@@ -28,20 +28,20 @@ class InstanceMethodUseTest < Minitest::Test
 
   def test_instance_use_resets_options_cache
     key = :"instance_use_test_#{object_id}"
-    MultiJSON::OptionsCache.dump.fetch(key) { "cached_value" }
+    json_gem_dump_cache.fetch(key) { "cached_value" }
 
     @object.send(:use, :json_gem)
 
-    assert_nil MultiJSON::OptionsCache.dump.fetch(key, nil), "Cache should be cleared after use"
+    assert_nil json_gem_dump_cache.fetch(key, nil), "Cache should be cleared after use"
   end
 
   def test_instance_use_calls_reset_on_options_cache
     key = :"instance_reset_test_#{object_id}"
-    MultiJSON::OptionsCache.load.fetch(key) { "cached" }
+    json_gem_load_cache.fetch(key) { "cached" }
 
     @object.send(:use, :json_gem)
 
-    assert_nil MultiJSON::OptionsCache.load.fetch(key, nil)
+    assert_nil json_gem_load_cache.fetch(key, nil)
   end
 
   private

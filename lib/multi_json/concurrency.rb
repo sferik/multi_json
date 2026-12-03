@@ -30,6 +30,10 @@ module MultiJSON
       # Guards the lazy `default_load_options` / `default_dump_options`
       # initializers in `MultiJSON::Options`.
       default_options: Mutex.new,
+      # Guards the registry of merged-options stores in `OptionsCache`,
+      # so `OptionsCache.reset` never iterates it while `new_store` is
+      # adding to it.
+      options_cache_registry: Mutex.new,
       # Guards the lazy dump-delegate resolution in
       # `MultiJSON::Adapters::FastJsonparser`.
       dump_delegate: Mutex.new

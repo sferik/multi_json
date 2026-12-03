@@ -218,7 +218,7 @@ class AdapterCachedOptionsTest < Minitest::Test
     MultiJSON::OptionsCache.reset
 
     MultiJSON::Adapters::JsonGem.load("{}", symbolize_names: true)
-    cache = MultiJSON::OptionsCache.load.instance_variable_get(:@cache)
+    cache = MultiJSON::Adapters::JsonGem.send(:load_options_cache).instance_variable_get(:@cache)
 
     refute_empty cache
   end
@@ -244,5 +244,25 @@ class AdapterCacheIsolationTest < Minitest::Test
   def test_dump_does_not_reuse_options_merged_for_another_adapter
     assert_equal %({\n  "a": 1\n}), SymbolizingAdapter.dump({a: 1})
     assert_equal '{"a":1}', MultiJSON::Adapters::JsonGem.dump({a: 1})
+  end
+end
+
+class AdapterOptionsCacheStoreTest < Minitest::Test
+  cover "MultiJSON::Adapter*"
+
+  def test_each_adapter_class_has_its_own_stores
+    subclass = Class.new(MultiJSON::Adapters::JsonGem)
+
+    refute_same json_gem_load_cache, subclass.send(:load_options_cache)
+    refute_same json_gem_dump_cache, subclass.send(:dump_options_cache)
+  end
+
+  def test_load_and_dump_stores_are_separate
+    refute_same json_gem_load_cache, json_gem_dump_cache
+  end
+
+  def test_an_adapter_keeps_its_stores
+    assert_same json_gem_load_cache, json_gem_load_cache
+    assert_same json_gem_dump_cache, json_gem_dump_cache
   end
 end

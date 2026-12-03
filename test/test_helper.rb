@@ -162,6 +162,16 @@ module TestHelpers
     "MultiJSON::Adapters::JsonGem"
   end
 
+  # The json_gem adapter's own merged-options stores, which
+  # OptionsCache.reset clears along with every other adapter's
+  def json_gem_dump_cache = json_gem_adapter.send(:dump_options_cache)
+  def json_gem_load_cache = json_gem_adapter.send(:load_options_cache)
+
+  def json_gem_adapter
+    require "multi_json/adapters/json_gem"
+    MultiJSON::Adapters::JsonGem
+  end
+
   def track_current_adapter_options(&)
     adapter = nil
     stub = ->(opts = {}) { adapter = opts[:adapter] if opts.is_a?(Hash) }

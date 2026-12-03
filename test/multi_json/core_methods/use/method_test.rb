@@ -18,10 +18,10 @@ class UseMethodTest < Minitest::Test # rubocop:disable Metrics/ClassLength
 
   def test_use_resets_options_cache
     key = :"unique_test_key_#{object_id}"
-    MultiJSON::OptionsCache.dump.fetch(key) { "cached" }
+    json_gem_dump_cache.fetch(key) { "cached" }
     MultiJSON.use(:json_gem)
 
-    assert_nil MultiJSON::OptionsCache.dump.fetch(key, nil)
+    assert_nil json_gem_dump_cache.fetch(key, nil)
   end
 
   def test_adapter_equals_is_alias_for_use
@@ -37,13 +37,13 @@ class UseMethodTest < Minitest::Test # rubocop:disable Metrics/ClassLength
   end
 
   def test_use_preserves_cache_on_error
-    MultiJSON::OptionsCache.dump.fetch(:test) { "value" }
+    json_gem_dump_cache.fetch(:test) { "value" }
 
     assert_raises(MultiJSON::AdapterError) do
       MultiJSON.use("nonexistent_adapter")
     end
 
-    assert_equal "value", MultiJSON::OptionsCache.dump.fetch(:test, nil)
+    assert_equal "value", json_gem_dump_cache.fetch(:test, nil)
   end
 
   def test_use_raises_adapter_error_early_when_custom_adapter_lacks_load
@@ -101,13 +101,13 @@ class UseMethodTest < Minitest::Test # rubocop:disable Metrics/ClassLength
   end
 
   def test_use_resets_cache_via_options_cache_reset
-    MultiJSON::OptionsCache.dump.fetch(:use_test) { "cached_value" }
+    json_gem_dump_cache.fetch(:use_test) { "cached_value" }
 
-    assert_equal "cached_value", MultiJSON::OptionsCache.dump.fetch(:use_test, nil)
+    assert_equal "cached_value", json_gem_dump_cache.fetch(:use_test, nil)
 
     MultiJSON.use(:json_gem)
 
-    assert_nil MultiJSON::OptionsCache.dump.fetch(:use_test, nil)
+    assert_nil json_gem_dump_cache.fetch(:use_test, nil)
   end
 
   def test_use_returns_loaded_adapter

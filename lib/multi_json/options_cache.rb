@@ -3,7 +3,12 @@
 module MultiJSON
   # Thread-safe bounded cache for merged options hashes
   #
-  # Caches are separated for load and dump operations. Each cache is
+  # Each adapter class owns one store for load options and one for dump
+  # options, because the merged options include the adapter's own
+  # defaults: a store shared across adapters would hand a per-call
+  # ``adapter:`` the options merged for a different adapter. Keeping the
+  # store on the adapter class, rather than adding the adapter to the
+  # key, leaves the hot path with a single Hash lookup. Each store is
   # bounded to prevent unbounded memory growth when options are
   # generated dynamically. The ``Store`` backend is chosen at load time
   # based on ``RUBY_ENGINE``: JRuby uses Concurrent::Map (shipped as a
@@ -25,18 +30,6 @@ module MultiJSON
     private_constant :BACKENDS
 
     class << self
-      # Get the dump options cache
-      #
-      # @api private
-      # @return [Store] dump cache store
-      attr_reader :dump
-
-      # Get the load options cache
-      #
-      # @api private
-      # @return [Store] load cache store
-      attr_reader :load
-
       # Maximum number of entries per cache store
       #
       # Applies to both the dump and load caches. Existing entries are
@@ -64,19 +57,37 @@ module MultiJSON
         @max_cache_size = value
       end
 
-      # Reset both caches
+      # Create a store that {.reset} clears
+      #
+      # The registry holds stores weakly, so a store goes away with the
+      # adapter class that owns it. Each store is its own key and value,
+      # so {.reset} could read either. It reads the value out of each
+      # pair, because ``each_value`` and ``each_key`` would be
+      # interchangeable and mutation testing can't tell them apart.
+      #
+      # @api private
+      # @return [Store] new, registered store
+      # @example
+      #   MultiJSON::OptionsCache.new_store.fetch({}) { {} }  #=> {}
+      def new_store
+        store = Store.new
+        Concurrency.synchronize(:options_cache_registry) { @stores[store] = store }
+      end
+
+      # Clear every registered store
       #
       # @api private
       # @return [void]
+      # @example
+      #   MultiJSON::OptionsCache.reset
       def reset
-        @dump = Store.new
-        @load = Store.new
+        Concurrency.synchronize(:options_cache_registry) { @stores.each { |_, store| store.reset } } # rubocop:disable Style/HashEachMethods
       end
     end
 
+    @stores = ObjectSpace::WeakMap.new
     self.max_cache_size = DEFAULT_MAX_CACHE_SIZE
   end
 end
 
 require_relative "options_cache/#{MultiJSON::OptionsCache.send(:const_get, :BACKENDS).fetch(RUBY_ENGINE, "mutex_store")}"
-MultiJSON::OptionsCache.reset

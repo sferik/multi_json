@@ -179,20 +179,18 @@ module MultiJSON
     DEFAULT_MAX_CACHE_SIZE: Integer
     BACKENDS: Hash[String, String]
 
-    def self.dump: () -> Store
-    def self.load: () -> Store
+    def self.new_store: () -> Store
     def self.reset: () -> void
     def self.max_cache_size: () -> Integer
     def self.max_cache_size=: (Integer value) -> Integer
 
-    self.@dump: Store
-    self.@load: Store
+    self.@stores: ObjectSpace::WeakMap[Store, Store]
     self.@max_cache_size: Integer
 
     class Store
       def initialize: () -> void
       def reset: () -> void
-      def fetch: ([Class, options] key, ?options? default) ?{ () -> options } -> options?
+      def fetch: (options key, ?options? default) ?{ () -> options } -> options?
 
       @cache: untyped
       @mutex: Mutex
@@ -246,6 +244,8 @@ module MultiJSON
 
     def self.walk_default_options: (Symbol ivar) -> options
     def self.blank?: (String? input) -> bool
+    def self.load_options_cache: () -> OptionsCache::Store
+    def self.dump_options_cache: () -> OptionsCache::Store
     def self.merged_dump_options: (options options) -> options?
     def self.merged_load_options: (options options) -> options?
     def self.normalize_symbolize_option: (options options) -> options
@@ -253,6 +253,9 @@ module MultiJSON
 
     BLANK_PATTERN: Regexp
     VALID_DEFAULTS_ACTIONS: Array[Symbol]
+
+    self.@load_options_cache: OptionsCache::Store?
+    self.@dump_options_cache: OptionsCache::Store?
   end
 
   module Adapters
