@@ -49,7 +49,12 @@ jobs:
     permissions:
       contents: write # to comment on the commit, move the passed branch, and the badge's
     with:
-      comment: ${{ needs.duel.outputs.comment }}
+      # Comment on a pushed commit only when Duel failed it. c.comment in
+      # .duel.rb can't say that: every value but :never also posts when
+      # the status differs from the last comment's, so a push that passes
+      # after one that failed, or that had nothing to compare, would
+      # comment too.
+      comment: ${{ needs.duel.outputs.status == 'failed' && needs.duel.outputs.comment || '' }}
       status: ${{ needs.duel.outputs.status }}
       passed: ${{ needs.duel.outputs.passed }}
       result: ${{ needs.duel.result }}
