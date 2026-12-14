@@ -24,6 +24,9 @@ gem "rubocop-rake", ">= 0.6.0"
 gem "simplecov", ">= 1"
 gem "standard", ">= 1.35.1"
 gem "steep", ">= 1.10", platforms: %i[ruby windows]
+# RBS 4.3 declares ObjectSpace::WeakMap, which sig/ no longer stubs (RBS
+# 4.2 and later require Ruby 3.3, so Steep runs on Ruby 3.3 or later)
+gem "rbs", ">= 4.3", platforms: %i[ruby windows] if Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("3.3")
 gem "yard", ">= 0.9.38"
 gem "yardstick", ">= 0.9.9"
 
