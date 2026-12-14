@@ -2,10 +2,10 @@
 
 require "json"
 
-# Payloads for the benchmarks, in the shapes and sizes of benchmark.rb's
-# matrix: flat objects of scalars, nested records, and arrays of numbers
-# and strings. Every one is built from its index alone, so both versions'
-# workers parse and generate exactly the same documents.
+# Payloads for the benchmarks and the rank, in three shapes: flat objects
+# of scalars, nested records, and arrays of numbers and strings. Every
+# one is built from its index alone, so both versions' workers parse and
+# generate exactly the same documents.
 module DuelPayloads
   COUNTRIES = %w[US DE BR JP IN AU GB CA].freeze
   EVENT_TYPES = %w[create update sync archive].freeze

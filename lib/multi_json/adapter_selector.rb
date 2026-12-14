@@ -18,12 +18,11 @@ module MultiJSON
     # loaded. ``loaded`` is a ``::``-separated path so we can walk it
     # without an explicit ``defined?`` check.
     #
-    # The hash order is split per platform: on MRI/TruffleRuby the
-    # bundled benchmark suite ranks json_gem ahead of fast_jsonparser/
-    # oj on Ruby 3.4+; on JRuby 10 the json gem's Java extension
-    # outperforms JrJackson across the benchmark matrix, so json_gem
-    # leads there too. CI re-runs the benchmark with
-    # ``--verify-preference`` to fail if the observed ranking diverges.
+    # The hash order is split per platform: on MRI/TruffleRuby
+    # json_gem is faster than fast_jsonparser/oj on Ruby 3.4+; on JRuby
+    # 10 the json gem's Java extension outperforms JrJackson, so
+    # json_gem leads there too. The Rank workflow runs ``duel rank``
+    # (duel/adapters_rank.rb), which fails if a later adapter is faster.
     # simplecov:disable
     ADAPTERS = if RUBY_ENGINE == "jruby"
       {

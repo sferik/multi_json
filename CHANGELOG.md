@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Replace `benchmark.rb` and `rake benchmark` with a [duel-rank](https://github.com/sferik/duel-ruby/tree/main/plugins/rank) rank (`duel/adapters_rank.rb`), which checks that `MultiJSON::AdapterSelector::ADAPTERS` is still fastest first by parsing and generating the same nine payloads. Run it with `bundle exec duel rank`. CI runs it weekly on each engine, and on pull requests that change the order, an adapter or the dependencies, and fails if a later adapter is more than 10% faster than an earlier one with 99% confidence, measuring every pair of adapters, not only neighbors.
+
 ### Removed
 
 - Remove the `gson` adapter. The gson gem hasn't had a release since 2013, it was the slowest adapter on JRuby, and it raises a Java `NoSuchMethodError` instead of `MultiJSON::ParseError` on invalid JSON under JRuby 10.1. A loaded `Gson` no longer affects adapter detection, and selecting it with `MultiJSON.use(:gson)` or `adapter: :gson` uses the `json_gem` adapter instead, with a one-time deprecation warning. `MultiJSON::Adapters::Gson` still resolves, to the `json_gem` adapter.
