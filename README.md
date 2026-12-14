@@ -180,10 +180,14 @@ MultiJSON tries to have intelligent defaulting. If any supported library is
 already loaded, MultiJSON uses it before attempting to load others. When no
 backend is preloaded, MultiJSON walks its preference list and uses the first
 one that loads successfully. The list is split per platform — JRuby's
-available adapter set differs from MRI's — but the bundled benchmark suite
-ranks `json_gem` first on every engine: ahead of `fast_jsonparser`/`oj`
-on Ruby 3.4+, and ahead of `jrjackson` on JRuby 10. CI re-runs the
-benchmark and fails if the observed ranking diverges from the table below.
+available adapter set differs from MRI's — but `json_gem` is first on
+every engine: ahead of `fast_jsonparser`/`oj` on Ruby 3.4+, and ahead of
+`jrjackson` on JRuby 10. A weekly CI job checks that the list is still
+fastest first on each engine, with
+[duel-rank](https://github.com/sferik/duel-ruby/tree/main/plugins/rank)
+(`duel/adapters_rank.rb`), and fails if a later adapter is more than 10%
+faster than an earlier one, parsing and generating a range of payloads.
+Run it yourself with `bundle exec duel rank`.
 
 | rank | MRI / TruffleRuby | JRuby           |
 | ---- | ----------------- | --------------- |

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # MultiJSON.generate, through the adapter MultiJSON picks by default (the
-# JSON gem), across benchmark.rb's shapes and sizes, and through each
+# JSON gem), across duel_helper.rb's shapes and sizes, and through each
 # adapter's handling of options such as pretty.
 
 require_relative "duel_helper"

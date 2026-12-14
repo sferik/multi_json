@@ -1,0 +1,45 @@
+name: Rank
+# Whether AdapterSelector's preference order is still fastest first on
+# each Ruby (see duel/adapters_rank.rb). The ranking moves with new
+# releases of Ruby and of the JSON gems more than with commits here, so
+# it runs weekly, and on the pull requests that change the order, an
+# adapter, the rank, or the dependencies (which Dependabot's do).
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "lib/multi_json/adapter_selector.rb"
+      - "lib/multi_json/adapter.rb"
+      - "lib/multi_json/adapters/**"
+      - "duel/adapters_rank.rb"
+      - "duel/duel_helper.rb"
+      - ".duel.rb"
+      - "Gemfile"
+      - "multi_json.gemspec"
+      - ".github/workflows/rank.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  # TruffleRuby is intentionally absent from the matrix: its pure-Ruby
+  # json gem generator (json-2.19.4 / truffle_ruby/generator.rb) crashes
+  # mid-benchmark on the array_heavy payload through the native interop
+  # layer. The bug lives upstream, not in this repo, so adding
+  # TruffleRuby here just makes the rank flake.
+  rank:
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ["4.0", "jruby-10.0", "jruby-10.1"]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ matrix.ruby-version }}
+        bundler-cache: true
+    - run: bundle exec duel rank

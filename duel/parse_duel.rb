@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # MultiJSON.parse, through the adapter MultiJSON picks by default (the
-# JSON gem), across benchmark.rb's shapes and sizes, and through each
+# JSON gem), across duel_helper.rb's shapes and sizes, and through each
 # path that parse takes before and after the adapter: blank and scalar
 # input, options, IO input, binary input, and parse errors.
 
