@@ -23,6 +23,16 @@ jobs:
             platform: windows-latest
           - ruby-version: truffleruby+graalvm
             platform: windows-latest
+          # GitHub runs only a few macOS jobs at once for the whole account,
+          # so macOS runs 3.4, 4.0 and JRuby 10.1 alone. The rest still run
+          # on Linux, and all but TruffleRuby on Windows too.
+          - { ruby-version: '3.2', platform: macos-latest }
+          - { ruby-version: '3.3', platform: macos-latest }
+          - { ruby-version: jruby-10.0, platform: macos-latest }
+          - { ruby-version: ruby-head, platform: macos-latest }
+          - { ruby-version: jruby-head, platform: macos-latest }
+          - { ruby-version: truffleruby, platform: macos-latest }
+          - { ruby-version: truffleruby+graalvm, platform: macos-latest }
     runs-on: ${{ matrix.platform }}
 
     steps:
