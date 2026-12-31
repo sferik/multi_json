@@ -1,0 +1,36 @@
+name: nightly
+
+# The development versions of Ruby, for an early look at what's coming. They
+# run once a night rather than on every pull request, as a failure is often
+# Ruby's and not this library's. A failure here fails the run, but holds up
+# nothing.
+on:
+  schedule:
+    - cron: "13 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: [ruby-head, jruby-head]
+        platform: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ matrix.ruby-version }}
+        bundler-cache: false # Do not bundle install yet, need recent versions for Windows
+    - name: Run tests
+      run: |
+        gem install bundler
+        bundle config set --local path 'vendor/bundle'
+        bundle install
+        bundle exec rake test
